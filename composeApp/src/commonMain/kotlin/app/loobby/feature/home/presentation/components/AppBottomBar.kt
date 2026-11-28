@@ -10,6 +10,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -26,7 +27,7 @@ fun AppBottomBar(
     onSelect: (AppTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    NavigationBar(modifier = modifier) {
+    NavigationBar(modifier = modifier, containerColor = MaterialTheme.colorScheme.surface) {
         IconTab(
             tab = AppTab.HOME,
             label = "Início",
@@ -56,6 +57,7 @@ fun AppBottomBar(
                 )
             },
             label = { Text("Perfil") },
+            colors = brandItemColors(),
         )
     }
 }
@@ -75,5 +77,13 @@ private fun RowScope.IconTab(
         onClick = { onSelect(tab) },
         icon = { Icon(if (selected) selectedIcon else icon, contentDescription = null) },
         label = { Text(label) },
+        colors = brandItemColors(),
     )
 }
+
+/** Item selecionado na cor de conteúdo do container de seleção (clara no escuro, azul no claro). */
+@Composable
+private fun brandItemColors() = NavigationBarItemDefaults.colors(
+    selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
+)

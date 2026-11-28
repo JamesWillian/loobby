@@ -16,6 +16,8 @@ val DarkScheme = darkColorScheme(
 
     secondary            = FourPlayersColors.Secondary,
     onSecondary          = FourPlayersColors.OnSecondary,
+    secondaryContainer   = FourPlayersColors.Primary.copy(alpha = 0.20f),
+    onSecondaryContainer = FourPlayersColors.OnBgDark,
 
     background           = FourPlayersColors.Background,
     onBackground         = FourPlayersColors.OnBgDark,
@@ -28,6 +30,8 @@ val DarkScheme = darkColorScheme(
 
     error                = FourPlayersColors.Error,
     onError              = FourPlayersColors.OnError,
+
+    outlineVariant       = Color(0xFF3A3F55),
 )
 
 val LightScheme = lightColorScheme(
@@ -38,6 +42,8 @@ val LightScheme = lightColorScheme(
 
     secondary            = FourPlayersColors.Secondary,
     onSecondary          = FourPlayersColors.OnSecondary,
+    secondaryContainer   = FourPlayersColors.Primary.copy(alpha = 0.14f),
+    onSecondaryContainer = FourPlayersColors.Primary,
 
     background           = FourPlayersColors.BackgroundLt,
     onBackground         = FourPlayersColors.OnBgLight,
@@ -50,6 +56,8 @@ val LightScheme = lightColorScheme(
 
     error                = FourPlayersColors.Error,
     onError              = FourPlayersColors.OnError,
+
+    outlineVariant       = Color(0xFFC5CAD9),
 )
 
 val textShadow = Shadow(

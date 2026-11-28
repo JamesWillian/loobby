@@ -11,6 +11,10 @@ object FourPlayersColors {
     val Secondary         = Color(0xFF4D8FFF)   // usado para ações secundárias (ex: câmera de avatar)
     val Volt              = Color(0xFFC8FF3D)   // verde-limão da marca — destaque sobre fundo escuro (tema Volt)
     val Ciano             = Color(0xFF19C6FF)   // azul-ciano da marca — destaque sobre fundo escuro (tema Arena)
+    val Noite             = Color(0xFF0B1020)   // azul-noite da marca — fundo do símbolo/logo "noite" e texto do símbolo sobre fundo claro
+    val AzulClaro         = Color(0xFF3D97FF)   // 2ª parada do gradiente Arena (azul → ciano-claro)
+    val Violeta           = Color(0xFF7A63FF)   // 3ª parada do gradiente Arena
+    val Roxo              = Color(0xFFA03DFF)   // última parada do gradiente Arena — o extremo roxo
 
     // ── Superfícies — dark ────────────────────────────────────────────────────
     val Background        = Color(0xFF1A1A24)
