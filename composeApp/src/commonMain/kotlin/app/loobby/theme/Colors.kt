@@ -9,7 +9,8 @@ object FourPlayersColors {
     // ── Brand ─────────────────────────────────────────────────────────────────
     val Primary           = Color(0xFF005EFF)
     val Secondary         = Color(0xFF4D8FFF)   // usado para ações secundárias (ex: câmera de avatar)
-    val Volt              = Color(0xFFC8FF3D)   // verde-limão da marca — destaque sobre fundo escuro
+    val Volt              = Color(0xFFC8FF3D)   // verde-limão da marca — destaque sobre fundo escuro (tema Volt)
+    val Ciano             = Color(0xFF19C6FF)   // azul-ciano da marca — destaque sobre fundo escuro (tema Arena)
 
     // ── Superfícies — dark ────────────────────────────────────────────────────
     val Background        = Color(0xFF1A1A24)
