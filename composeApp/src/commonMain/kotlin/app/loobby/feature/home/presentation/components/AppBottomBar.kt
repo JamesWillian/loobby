@@ -6,6 +6,9 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.twotone.Home
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -31,16 +34,16 @@ fun AppBottomBar(
         IconTab(
             tab = AppTab.HOME,
             label = "Início",
-            icon = Icons.Outlined.Home,
-            selectedIcon = Icons.Filled.Home,
+            icon = Icons.Rounded.Home,
+            selectedIcon = Icons.Rounded.Home,
             currentTab = currentTab,
             onSelect = onSelect,
         )
         IconTab(
             tab = AppTab.HISTORY,
             label = "Histórico",
-            icon = Icons.Outlined.History,
-            selectedIcon = Icons.Filled.History,
+            icon = Icons.Rounded.History,
+            selectedIcon = Icons.Rounded.History,
             currentTab = currentTab,
             onSelect = onSelect,
         )
