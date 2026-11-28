@@ -13,6 +13,7 @@ val homeModule = module {
     viewModel {
         HomeViewModel(
             listMyGroups = get(),
+            observeGroupUpdates = get(),
             preferences = get(),
             auth = get(),
             imagePrefetcher = get(),

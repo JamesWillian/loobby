@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,7 +24,8 @@ import app.loobby.theme.Spacing
 /**
  * As encerradas, da mais recente: puxar atualiza, e rolar até o fim traz as mais
  * antigas. É a lista do Histórico e das Finalizadas do grupo; [emptyContent] é o
- * que aparece quando não há nenhuma.
+ * que aparece quando não há nenhuma. [listState] vem de fora quando a lista some e
+ * volta, como numa aba, e deve voltar onde estava.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -34,9 +36,9 @@ fun EndedGameplaysList(
     onLoadMore: () -> Unit,
     onOpenGameplay: (gameplayId: String) -> Unit,
     modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
     emptyContent: @Composable () -> Unit,
 ) {
-    val listState = rememberLazyListState()
     LoadMoreEffect(listState = listState, enabled = state.canLoadMore, onLoadMore = onLoadMore)
 
     Column(modifier = modifier.fillMaxSize()) {

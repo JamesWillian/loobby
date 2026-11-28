@@ -12,6 +12,12 @@ interface AuthRepository {
     val storedTokensFlow: Flow<StoredTokens?>
     val sessionFlow: Flow<AuthSession?>
 
+    /**
+     * Cada perfil salvo (nome, @ ou foto), para quem guarda uma cópia do perfil acompanhar
+     * sem buscar de novo. O shell lê a cópia da AuthViewModel.
+     */
+    val profileUpdates: Flow<UserProfileResponse>
+
     // ─── Auth ───────────────────────────────────────
     suspend fun initializeAnonymousIfNeeded(): AuthSession
 

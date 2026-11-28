@@ -45,7 +45,7 @@ actual fun GoogleSignInButton(
         ,
         modifier = Modifier
             .fillMaxWidth()
-            .height(50.dp),
+            .height(48.dp), // a altura dos botões dos sheets (LoadingButton)
         shape = MaterialTheme.shapes.medium
     ) {
         Row(

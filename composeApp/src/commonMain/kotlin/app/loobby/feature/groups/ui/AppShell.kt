@@ -195,8 +195,6 @@ private class ShellController(
     override fun toggleRail() = homeVm.toggleRail()
     override fun openGameplay(gameplayId: String) = navigator.navigate(AppRoute.GameplayDetail(gameplayId))
     override fun openGroupDetail(groupId: String) = navigator.navigate(AppRoute.GroupDetail(groupId))
-    override fun openEndedGameplays(groupId: String, groupName: String) =
-        navigator.navigate(AppRoute.EndedGameplays(groupId, groupName))
     override fun newGameplay(groupId: String?, groupName: String?) =
         requireFullAccess { showSheet(ShellSheet.NewGameplay(groupId, groupName)) }
     override fun joinInvite() = showSheet(ShellSheet.JoinInvite)

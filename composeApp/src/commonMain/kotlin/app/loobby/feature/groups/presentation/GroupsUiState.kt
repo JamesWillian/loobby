@@ -6,7 +6,6 @@ import app.loobby.feature.groups.domain.model.GroupDomain
 /** Estado de GRUPO: o detalhe, os membros, criar e as ações do dono. */
 data class GroupsUiState(
     val isLoading: Boolean = true,
-    val groups: List<GroupDomain> = emptyList(),
     val selectedGroup: GroupDomain? = null,
     val members: List<GroupMemberResponse> = emptyList(),
     val lastMessage: String? = null,

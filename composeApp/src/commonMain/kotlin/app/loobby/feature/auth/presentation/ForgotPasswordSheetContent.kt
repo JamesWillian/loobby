@@ -2,10 +2,8 @@ package app.loobby.feature.auth.presentation
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.runtime.*
@@ -16,13 +14,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
 import app.loobby.core.network.LocalIsOnline
+import app.loobby.core.ui.components.LoadingButton
+import app.loobby.theme.Spacing
 
 /**
  * Tela de "Esqueci a senha" — exibida dentro do AuthBottomSheet
- * quando state.showForgotPassword == true.
+ * quando state.showForgotPassword == true. As margens e a rolagem vêm do sheet.
  */
 @Composable
 fun ForgotPasswordSheetContent(
@@ -36,11 +35,7 @@ fun ForgotPasswordSheetContent(
     val isOnline = LocalIsOnline.current
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp)
-            .padding(bottom = 32.dp),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
@@ -51,7 +46,7 @@ fun ForgotPasswordSheetContent(
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.sm))
 
         Text(
             text = "Digite seu email e enviaremos um link para redefinir sua senha.",
@@ -60,7 +55,7 @@ fun ForgotPasswordSheetContent(
             textAlign = TextAlign.Center
         )
 
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(Spacing.xxxl))
 
         OutlinedTextField(
             value = state.forgotPasswordEmail,
@@ -85,7 +80,7 @@ fun ForgotPasswordSheetContent(
 
         // Mensagem de sucesso/erro
         if (state.forgotPasswordMessage != null) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Spacing.md))
             Text(
                 text = state.forgotPasswordMessage,
                 color = if ("receberá" in state.forgotPasswordMessage)
@@ -98,31 +93,19 @@ fun ForgotPasswordSheetContent(
             )
         }
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Spacing.xxl))
 
-        Button(
+        LoadingButton(
+            text = "Enviar link de redefinição",
             onClick = {
                 focusManager.clearFocus()
                 onSendClick()
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            enabled = !state.isSendingResetEmail && isOnline,
-            shape = MaterialTheme.shapes.medium
-        ) {
-            if (state.isSendingResetEmail) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-            } else {
-                Text("Enviar link de redefinição", style = MaterialTheme.typography.titleMedium)
-            }
-        }
+            isLoading = state.isSendingResetEmail,
+            enabled = isOnline,
+        )
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Spacing.xxl))
 
         Text(
             text = "← Voltar ao login",

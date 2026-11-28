@@ -9,6 +9,7 @@ import app.loobby.core.navigation.AppRoute
 import app.loobby.feature.auth.domain.repository.AuthRepository
 import app.loobby.feature.groups.domain.model.GroupDomain
 import app.loobby.feature.groups.domain.usecase.ListMyGroupsUseCase
+import app.loobby.feature.groups.domain.usecase.ObserveGroupUpdatesUseCase
 import app.loobby.feature.home.domain.HomePreferences
 import app.loobby.feature.home.domain.HomeSelection
 import kotlinx.coroutines.CancellationException
@@ -30,9 +31,11 @@ data class HomeUiState(
 /**
  * A barra lateral do Início: os grupos da pessoa, o que está escolhido (Lobby ou um
  * grupo) e se a barra está aberta. As escolhas ficam salvas para a próxima abertura.
+ * Um grupo renomeado ou com foto nova troca na lista na hora.
  */
 class HomeViewModel(
     private val listMyGroups: ListMyGroupsUseCase,
+    private val observeGroupUpdates: ObserveGroupUpdatesUseCase,
     private val preferences: HomePreferences,
     private val auth: AuthRepository,
     private val imagePrefetcher: ImagePrefetcher,
@@ -57,6 +60,12 @@ class HomeViewModel(
                         refreshGroups()
                     }
                 }
+        }
+        viewModelScope.launch {
+            observeGroupUpdates().collect { group ->
+                _state.update { it.copy(groups = it.groups.withUpdated(group)) }
+                imagePrefetcher.prefetch(group.imageUrl)
+            }
         }
     }
 
@@ -90,3 +99,7 @@ class HomeViewModel(
         _state.update { it.copy(isRailOpen = open) }
     }
 }
+
+/** A lista com o grupo trocado pela versão nova, no mesmo lugar. Grupo que não está nela não entra. */
+internal fun List<GroupDomain>.withUpdated(group: GroupDomain): List<GroupDomain> =
+    map { if (it.id == group.id) group else it }

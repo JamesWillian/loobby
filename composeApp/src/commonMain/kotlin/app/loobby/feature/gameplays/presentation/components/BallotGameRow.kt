@@ -34,6 +34,9 @@ import app.loobby.theme.Spacing
  * Um jogo da cédula: capa, nome, votos e o meu voto. Com [onVote], tocar na linha
  * vota ou tira o voto; com [onRemove], aparece o × de tirar o jogo. [showVoters]
  * mostra quem votou, na tela da gameplay; [below] vem debaixo disso (o match).
+ *
+ * Os votos ficam debaixo do nome, e não ao lado, para o nome caber no card estreito
+ * (com a barra lateral aberta); nome comprido ganha uma segunda linha.
  */
 @Composable
 fun BallotGameRow(
@@ -66,15 +69,20 @@ fun BallotGameRow(
                 style = MaterialTheme.typography.bodyLarge.copy(
                     fontWeight = if (entry.isFinalist) FontWeight.Bold else FontWeight.Medium,
                 ),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (showVoters && entry.votes > 0) {
-                AvatarStack(avatarUrls = entry.voterAvatars, total = entry.votes, size = 20.dp)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                VoteCount(votes = entry.votes)
+                if (showVoters && entry.votes > 0) {
+                    AvatarStack(avatarUrls = entry.voterAvatars, total = entry.votes, size = 20.dp)
+                }
             }
             below?.invoke()
         }
-        VoteCount(votes = entry.votes)
         VoteMark(isMyVote = entry.isMyVote, canVote = onVote != null)
         if (onRemove != null) {
             IconButton(onClick = onRemove, modifier = Modifier.size(36.dp)) {

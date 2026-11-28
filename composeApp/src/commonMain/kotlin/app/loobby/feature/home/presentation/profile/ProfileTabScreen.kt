@@ -159,7 +159,7 @@ fun ProfileTabScreen(
         showChangePassword = showChangePassword,
         onConfirmLogout = profileVm::confirmLogout,
         onCancelLogout = profileVm::cancelLogout,
-        onDeletePasswordChange = profileVm::onDeleteAccountPasswordChange,
+        onDeletePasswordEdited = profileVm::clearDeleteAccountError,
         onConfirmDelete = profileVm::onDeleteAccountConfirm,
         onDismissDelete = profileVm::onDeleteAccountDialogDismiss,
         onAvatarCropped = { cropped ->

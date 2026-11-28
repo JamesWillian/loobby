@@ -6,7 +6,6 @@ import app.loobby.core.analytics.TrackScreen
 import app.loobby.core.navigation.AppRoute
 import app.loobby.feature.auth.data.model.UserMeResponse
 import app.loobby.feature.gameplays.presentation.detail.GameplayDetailScreen
-import app.loobby.feature.gameplays.presentation.ended.EndedGameplaysScreen
 import app.loobby.feature.gameplays.presentation.grouphome.GroupHomeScreen
 import app.loobby.feature.gameplays.presentation.lobby.LobbyScreen
 import app.loobby.feature.groups.domain.model.GroupDomain
@@ -19,7 +18,6 @@ interface AppContentActions {
     fun toggleRail()
     fun openGameplay(gameplayId: String)
     fun openGroupDetail(groupId: String)
-    fun openEndedGameplays(groupId: String, groupName: String)
     fun newGameplay(groupId: String?, groupName: String?)
     fun joinInvite()
     fun createGroup()
@@ -38,7 +36,14 @@ data class AppContentState(
     val isAnonymous: Boolean,
     val profile: UserMeResponse?,
     val groups: List<GroupDomain>,
-)
+) {
+    /**
+     * O nome do grupo como está na barra lateral, que muda na hora quando alguém o
+     * renomeia. [fallback] é o nome de quando a tela abriu, para antes de a lista chegar.
+     */
+    fun groupName(groupId: String, fallback: String): String =
+        groups.firstOrNull { it.id == groupId }?.name ?: fallback
+}
 
 /** A tela de cada rota, e a contagem dela no Analytics. */
 @Composable
@@ -59,9 +64,7 @@ fun AppContent(route: AppRoute, state: AppContentState, actions: AppContentActio
             onLogin = actions::login,
         )
         is AppRoute.GroupHome -> {
-            val groupName = route.groupName.ifBlank {
-                state.groups.firstOrNull { it.id == route.groupId }?.name.orEmpty()
-            }
+            val groupName = state.groupName(route.groupId, fallback = route.groupName)
             GroupHomeScreen(
                 groupId = route.groupId,
                 groupName = groupName,
@@ -69,7 +72,6 @@ fun AppContent(route: AppRoute, state: AppContentState, actions: AppContentActio
                 canCreate = !state.isAnonymous,
                 onToggleRail = actions::toggleRail,
                 onOpenGroupDetail = { actions.openGroupDetail(route.groupId) },
-                onOpenEnded = { actions.openEndedGameplays(route.groupId, groupName) },
                 onOpenGameplay = actions::openGameplay,
                 onNewGameplay = { actions.newGameplay(route.groupId, groupName) },
             )
@@ -79,14 +81,6 @@ fun AppContent(route: AppRoute, state: AppContentState, actions: AppContentActio
             isAnonymous = state.isAnonymous,
             onBack = actions::goBack,
             onLeaveGroup = actions::leftGroup,
-        )
-        is AppRoute.EndedGameplays -> EndedGameplaysScreen(
-            groupId = route.groupId,
-            groupName = route.groupName.ifBlank {
-                state.groups.firstOrNull { it.id == route.groupId }?.name.orEmpty()
-            },
-            onBack = actions::goBack,
-            onOpenGameplay = actions::openGameplay,
         )
         is AppRoute.GameplayDetail -> GameplayDetailScreen(
             gameplayId = route.gameplayId,
@@ -115,7 +109,6 @@ private val AppRoute.screen: AppScreen
         AppRoute.Lobby -> AppScreen.LOBBY
         is AppRoute.GroupHome -> AppScreen.GROUP_HOME
         is AppRoute.GroupDetail -> AppScreen.GROUP_DETAIL
-        is AppRoute.EndedGameplays -> AppScreen.GROUP_ENDED_GAMEPLAYS
         is AppRoute.GameplayDetail -> AppScreen.GAMEPLAY_DETAIL
         AppRoute.History -> AppScreen.HISTORY
         AppRoute.Profile -> AppScreen.PROFILE_TAB
@@ -126,7 +119,6 @@ private val AppRoute.screenKey: String
     get() = when (this) {
         is AppRoute.GroupHome -> "${screen.id}:$groupId"
         is AppRoute.GroupDetail -> "${screen.id}:$groupId"
-        is AppRoute.EndedGameplays -> "${screen.id}:$groupId"
         is AppRoute.GameplayDetail -> "${screen.id}:$gameplayId"
         else -> screen.id
     }

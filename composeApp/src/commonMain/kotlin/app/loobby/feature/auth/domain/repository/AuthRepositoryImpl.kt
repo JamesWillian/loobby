@@ -22,6 +22,8 @@ import app.loobby.feature.auth.domain.model.AuthSession
 import io.ktor.client.plugins.*
 import io.ktor.http.*
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.map
 
 class AuthRepositoryImpl(
@@ -30,6 +32,10 @@ class AuthRepositoryImpl(
     private val tokenStorage: TokenStorage,
     private val connectivity: ConnectivityObserver,
 ) : AuthRepository {
+
+    private val savedProfiles = MutableSharedFlow<UserProfileResponse>(extraBufferCapacity = UPDATES_BUFFER)
+
+    override val profileUpdates: Flow<UserProfileResponse> = savedProfiles.asSharedFlow()
 
     override val storedTokensFlow: Flow<StoredTokens?> = tokenStorage.observeTokens()
 
@@ -180,12 +186,12 @@ class AuthRepositoryImpl(
                 username = username,
                 displayname = displayname
             )
-        )
+        ).also { savedProfiles.tryEmit(it) }
     }
 
     override suspend fun uploadAvatar(imageBytes: ByteArray, fileName: String): UserProfileResponse {
         requireOnline()
-        return userApi.uploadAvatar(imageBytes, fileName)
+        return userApi.uploadAvatar(imageBytes, fileName).also { savedProfiles.tryEmit(it) }
     }
 
     override suspend fun deleteAccount(password: String) {
@@ -223,5 +229,10 @@ class AuthRepositoryImpl(
      */
     private fun requireOnline() {
         if (!connectivity.isOnlineNow()) throw OfflineException()
+    }
+
+    private companion object {
+        /** Quem escuta [profileUpdates] pode estar ocupado; o aviso não espera por ele. */
+        const val UPDATES_BUFFER = 8
     }
 }

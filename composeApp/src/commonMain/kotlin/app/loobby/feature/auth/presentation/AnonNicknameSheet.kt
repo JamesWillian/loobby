@@ -1,22 +1,44 @@
 package app.loobby.feature.auth.presentation
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.loobby.core.network.LocalIsOnline
+import app.loobby.core.ui.collectAsImmediateState
+import app.loobby.core.ui.components.AppSheet
+import app.loobby.core.ui.components.InlineError
+import app.loobby.core.ui.components.LoadingButton
+import app.loobby.theme.Radius
+import app.loobby.theme.Spacing
 import org.koin.compose.koinInject
 
 /**
  * Sheet simplificado para usuários anônimos que ainda não definiram um apelido.
  * Exibe apenas o campo de apelido (displayname) + botão salvar + opção de criar/entrar.
  *
- * Aberto pelo AppShell quando: isAnonymous == true && displayname starts with "user_"
+ * Aberto pelo "Escolher apelido" do Perfil enquanto o anônimo não tem apelido (ver
+ * `AppShell.chooseNickname`). Fecha sozinho quando a ViewModel avisa que salvou
+ * ([ProfileViewModel.profileSaved]).
+ *
+ * O campo lê o texto da ViewModel com o [collectAsImmediateState], para não perder
+ * letras digitadas depressa.
  *
  * @param onDismiss chamado após salvar o apelido ou ao fechar manualmente
  * @param onOpenAuth chamado quando o usuário quer criar conta ou fazer login
@@ -28,8 +50,7 @@ fun AnonNicknameSheet(
     onOpenAuth: () -> Unit,
     vm: ProfileViewModel = koinInject()
 ) {
-    val state by vm.uiState.collectAsState()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val state by vm.uiState.collectAsImmediateState()
     // Salvar o apelido anônimo é escrita; desabilita offline.
     val isOnline = LocalIsOnline.current
 
@@ -45,25 +66,13 @@ fun AnonNicknameSheet(
         }
     }
 
-    // Fecha o sheet após salvar com sucesso
-    LaunchedEffect(state.shouldDismiss) {
-        if (state.shouldDismiss) {
-            vm.resetDismiss()
-            onDismiss()
-        }
-    }
+    // Fecha o sheet depois de salvar o apelido.
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
+    LaunchedEffect(vm) { vm.profileSaved.collect { currentOnDismiss() } }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        tonalElevation = 2.dp
-    ) {
+    AppSheet(onDismiss = onDismiss) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
@@ -75,7 +84,7 @@ fun AnonNicknameSheet(
                 textAlign = TextAlign.Center
             )
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.sm))
 
             Text(
                 text = "Defina um apelido para aparecer nos grupos e gameplays",
@@ -84,7 +93,7 @@ fun AnonNicknameSheet(
                 textAlign = TextAlign.Center
             )
 
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(Spacing.xxl))
 
             OutlinedTextField(
                 value = state.editDisplayname,
@@ -98,41 +107,24 @@ fun AnonNicknameSheet(
             )
 
             if (state.errorMessage != null) {
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = state.errorMessage ?: "",
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Spacer(Modifier.height(Spacing.xs))
+                InlineError(message = state.errorMessage, modifier = Modifier.fillMaxWidth())
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(Spacing.xl))
 
-            Button(
+            LoadingButton(
+                text = "Salvar apelido",
                 onClick = { saveNickname(vm) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                enabled = state.editDisplayname.isNotBlank() && !state.isSaving && isOnline,
-                shape = MaterialTheme.shapes.medium
-            ) {
-                if (state.isSaving) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                } else {
-                    Text("Salvar apelido", style = MaterialTheme.typography.titleMedium)
-                }
-            }
+                isLoading = state.isSaving,
+                enabled = state.editDisplayname.isNotBlank() && isOnline,
+            )
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Spacing.xxl))
 
             HorizontalDivider()
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Spacing.lg))
 
             Text(
                 text = "Quer fazer mais?",
@@ -140,7 +132,7 @@ fun AnonNicknameSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Spacing.md))
 
             OutlinedButton(
                 onClick = {
@@ -149,8 +141,8 @@ fun AnonNicknameSheet(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
-                shape = MaterialTheme.shapes.medium
+                    .height(48.dp),
+                shape = RoundedCornerShape(Radius.md)
             ) {
                 Text(
                     text = "Criar conta ou Entrar",
