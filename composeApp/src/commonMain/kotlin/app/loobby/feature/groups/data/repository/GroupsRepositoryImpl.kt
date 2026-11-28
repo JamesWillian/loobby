@@ -12,6 +12,9 @@ import app.loobby.feature.groups.data.model.UpdateGroupRequest
 import app.loobby.feature.groups.data.remote.GroupsApi
 import app.loobby.feature.groups.domain.model.GroupDomain
 import app.loobby.feature.groups.domain.repository.GroupsRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -30,6 +33,9 @@ class GroupsRepositoryImpl(
 
     private val groupQueries = db.groupQueries
     private val memberQueries = db.groupMemberQueries
+
+    private val updated = MutableSharedFlow<GroupDomain>(extraBufferCapacity = UPDATES_BUFFER)
+    override val updates: Flow<GroupDomain> = updated.asSharedFlow()
 
     override suspend fun createGroup(name: String, imageUrl: String?): GroupDomain {
         requireOnline()
@@ -99,16 +105,18 @@ class GroupsRepositoryImpl(
 
     override suspend fun updateGroupName(groupId: String, name: String): GroupDomain {
         requireOnline()
-        val updated = api.updateGroup(groupId, UpdateGroupRequest(name = name)).toDomain()
-        upsertKeepingFlag(updated)
-        return updated
+        val group = api.updateGroup(groupId, UpdateGroupRequest(name = name)).toDomain()
+        upsertKeepingFlag(group)
+        updated.tryEmit(group)
+        return group
     }
 
     override suspend fun uploadGroupImage(groupId: String, imageBytes: ByteArray, fileName: String): GroupDomain {
         requireOnline()
-        val updated = api.uploadGroupImage(groupId, imageBytes, fileName).toDomain()
-        upsertKeepingFlag(updated)
-        return updated
+        val group = api.uploadGroupImage(groupId, imageBytes, fileName).toDomain()
+        upsertKeepingFlag(group)
+        updated.tryEmit(group)
+        return group
     }
 
     override suspend fun deleteGroup(groupId: String) {
@@ -223,5 +231,10 @@ class GroupsRepositoryImpl(
      */
     private fun requireOnline() {
         if (!connectivity.isOnlineNow()) throw OfflineException()
+    }
+
+    private companion object {
+        /** Quem escuta [updates] pode estar ocupado; o aviso não espera por ele. */
+        const val UPDATES_BUFFER = 8
     }
 }

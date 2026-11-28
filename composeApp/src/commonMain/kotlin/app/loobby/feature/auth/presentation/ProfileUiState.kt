@@ -37,7 +37,6 @@ data class ProfileUiState(
 
     // Delete account dialog
     val showDeleteAccountDialog: Boolean = false,
-    val deleteAccountPassword: String = "",
     val deleteAccountError: String? = null,
     val isDeletingAccount: Boolean = false,
 )

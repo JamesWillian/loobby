@@ -25,6 +25,9 @@ import app.loobby.feature.gameplays.presentation.common.ScheduleFormatter
 import app.loobby.feature.gameplays.presentation.common.goingLabel
 import app.loobby.feature.gameplays.presentation.components.GameplayCover
 import app.loobby.feature.gameplays.presentation.components.GameplayTags
+import app.loobby.feature.gameplays.presentation.components.ModeHighlightLine
+import app.loobby.feature.gameplays.presentation.model.coverUrl
+import app.loobby.feature.gameplays.presentation.model.highlight
 import app.loobby.feature.groups.domain.model.GroupDomain
 import app.loobby.groupImagePlaceholder
 import app.loobby.theme.Radius
@@ -48,17 +51,18 @@ fun GroupInvitePreviewCard(group: GroupDomain, modifier: Modifier = Modifier) {
     }
 }
 
-/** A prévia de uma gameplay única: quem criou, quando, onde e quantos vão. */
+/** A prévia de uma gameplay única: quem criou, quando, onde, o jogo e quantos vão. */
 @Composable
 fun GameplayInvitePreviewCard(preview: GameplayInvitePreview, modifier: Modifier = Modifier) {
     PreviewCard(modifier) {
-        GameplayCover(coverUrl = null, mode = preview.mode, size = 56.dp)
+        GameplayCover(coverUrl = preview.coverUrl(), mode = preview.mode, size = 56.dp)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             PreviewTexts(
                 title = preview.name,
                 subtitle = "${ScheduleFormatter.schedule(preview.scheduledAt)} · criada por ${preview.creator.shownName}",
             )
             GameplayTags(platform = preview.platform, mode = preview.mode)
+            preview.highlight()?.let { ModeHighlightLine(highlight = it, isEnded = preview.isEnded) }
             Text(
                 text = when {
                     preview.isEnded -> "Já foi encerrada"

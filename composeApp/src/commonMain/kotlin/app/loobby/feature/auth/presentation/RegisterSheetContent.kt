@@ -2,10 +2,8 @@ package app.loobby.feature.auth.presentation
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.*
@@ -26,9 +24,11 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
-import androidx.compose.ui.unit.dp
 import app.loobby.core.network.LocalIsOnline
+import app.loobby.core.ui.components.LoadingButton
+import app.loobby.theme.Spacing
 
+/** Criar conta, dentro do [AuthBottomSheet]: as margens e a rolagem vêm do sheet. */
 @Composable
 fun RegisterSheetContent(
     state: AuthUiState,
@@ -46,11 +46,7 @@ fun RegisterSheetContent(
     val isOnline = LocalIsOnline.current
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp)
-            .padding(bottom = 32.dp),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
@@ -64,7 +60,7 @@ fun RegisterSheetContent(
             }
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.sm))
 
         Text(
             text = "Criar conta",
@@ -73,15 +69,16 @@ fun RegisterSheetContent(
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.sm))
 
         Text(
             text = "Registre um e-mail e senha para sua conta",
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
         )
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Spacing.xxl))
 
         // ─── Email field ────────────────────────
         OutlinedTextField(
@@ -99,7 +96,7 @@ fun RegisterSheetContent(
             shape = MaterialTheme.shapes.medium
         )
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.md))
 
         // ─── Password field ─────────────────────
         OutlinedTextField(
@@ -127,7 +124,7 @@ fun RegisterSheetContent(
             shape = MaterialTheme.shapes.medium
         )
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.md))
 
         // ─── Confirm password field ─────────────
         OutlinedTextField(
@@ -162,7 +159,7 @@ fun RegisterSheetContent(
         )
 
         if (state.errorMessage != null && state.showRegisterScreen) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Spacing.md))
             Text(
                 text = state.errorMessage,
                 color = MaterialTheme.colorScheme.error,
@@ -172,31 +169,19 @@ fun RegisterSheetContent(
             )
         }
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Spacing.xxl))
 
-        Button(
+        LoadingButton(
+            text = "Criar conta",
             onClick = {
                 focusManager.clearFocus()
                 onRegisterClick()
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            enabled = !state.isLoading && isOnline,
-            shape = MaterialTheme.shapes.medium
-        ) {
-            if (state.isLoading && state.showRegisterScreen) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-            } else {
-                Text("Criar conta", style = MaterialTheme.typography.titleMedium)
-            }
-        }
+            isLoading = state.isLoading,
+            enabled = isOnline,
+        )
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.md))
 
         val privacyLinkColor = MaterialTheme.colorScheme.primary
         val ageDisclaimer = buildAnnotatedString {
@@ -225,7 +210,7 @@ fun RegisterSheetContent(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Spacing.xxl))
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -247,7 +232,7 @@ fun RegisterSheetContent(
             )
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(Spacing.lg))
 
         TextButton(
             onClick = onContinueWithoutRegister,

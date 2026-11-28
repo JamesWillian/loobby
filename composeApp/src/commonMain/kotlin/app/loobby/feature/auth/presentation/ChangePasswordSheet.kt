@@ -1,11 +1,8 @@
 package app.loobby.feature.auth.presentation
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Visibility
@@ -21,13 +18,19 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import app.loobby.core.network.LocalIsOnline
+import app.loobby.core.ui.collectAsImmediateState
+import app.loobby.core.ui.components.AppSheet
+import app.loobby.core.ui.components.LoadingButton
+import app.loobby.theme.Spacing
 import org.koin.compose.koinInject
 
 /**
  * BottomSheet para alterar a senha.
  * Acessível pelo menu ⋮ da aba Perfil.
+ *
+ * Os campos leem o texto da ViewModel com o [collectAsImmediateState], para não
+ * perder letras digitadas depressa.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,8 +38,7 @@ fun ChangePasswordSheet(
     onDismiss: () -> Unit,
     vm: ProfileViewModel = koinInject()
 ) {
-    val state by vm.uiState.collectAsState()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val state by vm.uiState.collectAsImmediateState()
     val isOnline = LocalIsOnline.current
 
     // Fecha automaticamente após sucesso
@@ -58,14 +60,11 @@ fun ChangePasswordSheet(
         }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = {
+    AppSheet(
+        onDismiss = {
             vm.hideChangePassword()
             onDismiss()
         },
-        sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        tonalElevation = 2.dp
     ) {
         ChangePasswordContent(
             currentPassword = state.currentPassword,
@@ -103,11 +102,7 @@ private fun ChangePasswordContent(
     var confirmVisible by remember { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp)
-            .padding(bottom = 32.dp),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
@@ -117,7 +112,7 @@ private fun ChangePasswordContent(
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.sm))
 
         Text(
             text = "Digite sua senha atual e escolha uma nova senha.",
@@ -126,7 +121,7 @@ private fun ChangePasswordContent(
             textAlign = TextAlign.Center
         )
 
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(Spacing.xxl))
 
         // Senha atual
         OutlinedTextField(
@@ -152,7 +147,7 @@ private fun ChangePasswordContent(
             shape = MaterialTheme.shapes.medium
         )
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(Spacing.lg))
 
         // Nova senha
         OutlinedTextField(
@@ -179,7 +174,7 @@ private fun ChangePasswordContent(
             shape = MaterialTheme.shapes.medium
         )
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.md))
 
         // Confirmar nova senha
         OutlinedTextField(
@@ -213,7 +208,7 @@ private fun ChangePasswordContent(
 
         // Mensagem de sucesso/erro
         if (message != null) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Spacing.md))
             Text(
                 text = message,
                 color = if (isSuccess) MaterialTheme.colorScheme.secondary
@@ -224,30 +219,16 @@ private fun ChangePasswordContent(
             )
         }
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Spacing.xxl))
 
-        Button(
+        LoadingButton(
+            text = "Alterar senha",
             onClick = {
                 focusManager.clearFocus()
                 onSubmit()
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            enabled = !isLoading && !isSuccess && isOnline,
-            shape = MaterialTheme.shapes.medium
-        ) {
-            if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-            } else {
-                Text("Alterar senha", style = MaterialTheme.typography.titleMedium)
-            }
-        }
-
-        Spacer(Modifier.height(16.dp))
+            isLoading = isLoading,
+            enabled = !isSuccess && isOnline,
+        )
     }
 }

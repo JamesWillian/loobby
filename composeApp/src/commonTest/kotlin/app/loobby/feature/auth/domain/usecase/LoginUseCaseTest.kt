@@ -8,6 +8,7 @@ import app.loobby.feature.auth.domain.model.AuthSession
 import app.loobby.feature.auth.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -150,6 +151,8 @@ private class FakeAuthRepository(
         MutableStateFlow(storedTokens)
 
     override val sessionFlow: Flow<AuthSession?> = MutableStateFlow(null)
+
+    override val profileUpdates: Flow<UserProfileResponse> = emptyFlow()
 
     override suspend fun isAnonymous(): Boolean = isAnonymous
 

@@ -46,14 +46,25 @@ fun GameplaySummary.toCardModel(): GameplayCardModel = GameplayCardModel(
     myStatus = myStatus,
     goingCount = goingCount,
     goingAvatars = goingAvatars,
-    coverUrl = game?.coverUrl ?: leading.firstNotNullOfOrNull(GameInfo::coverUrl),
-    highlight = when (mode) {
+    coverUrl = coverOf(game, leading),
+    highlight = highlightOf(mode, game, leading, tie),
+    isEnded = status == GameplayStatus.ENDED,
+)
+
+/**
+ * A linha do jogo de quem tem só o resumo do jogo, como as listas e a prévia do
+ * convite: o definido, ou quem está na frente da votação.
+ */
+fun highlightOf(mode: GameplayMode, game: GameInfo?, leading: List<GameInfo>, tie: Boolean): ModeHighlight =
+    when (mode) {
         GameplayMode.FIXED -> game?.let { ModeHighlight.Game(it.name) } ?: ModeHighlight.Free
         GameplayMode.FREE -> ModeHighlight.Free
         GameplayMode.VOTING -> leadingOf(leading.map(GameInfo::name), isTie = tie)
-    },
-    isEnded = status == GameplayStatus.ENDED,
-)
+    }
+
+/** A capa: a do jogo definido, ou a do primeiro da votação que tem capa. */
+fun coverOf(game: GameInfo?, leading: List<GameInfo>): String? =
+    game?.coverUrl ?: leading.firstNotNullOfOrNull(GameInfo::coverUrl)
 
 fun Gameplay.toCardModel(): GameplayCardModel {
     val v = voting

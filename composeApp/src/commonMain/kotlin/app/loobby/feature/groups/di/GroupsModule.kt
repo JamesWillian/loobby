@@ -31,12 +31,12 @@ val groupsModule = module {
     factory { UploadGroupImageUseCase(get()) }
     factory { DeleteGroupUseCase(get()) }
     factory { RemoveGroupMemberUseCase(get()) }
+    factory { ObserveGroupUpdatesUseCase(get()) }
 
     // ── ViewModels ──────────────────────────────────────────────────
     single {
         GroupsViewModel(
             createGroup = get(),
-            listMyGroups = get(),
             getGroupById = get(),
             leaveGroup = get(),
             listMembers = get(),

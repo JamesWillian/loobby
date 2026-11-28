@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
@@ -32,15 +33,21 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import app.loobby.core.network.LocalIsOnline
 
+/**
+ * Confirmar a exclusão da conta com a senha. A senha fica aqui, no diálogo, e só
+ * vai para a ViewModel no [onConfirm]: o diálogo tem composição própria, e o texto
+ * que ia e voltava da ViewModel chegava atrasado, apagando letras digitadas depressa.
+ * [onPasswordEdited] avisa que a pessoa voltou a digitar, para o erro sair.
+ */
 @Composable
 fun DeleteAccountDialog(
-    password: String,
-    onPasswordChange: (String) -> Unit,
     error: String?,
     loading: Boolean,
-    onConfirm: () -> Unit,
+    onPasswordEdited: () -> Unit,
+    onConfirm: (password: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var password by rememberSaveable { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     // Exclusão de conta é escrita; se estivermos offline a sheet foi aberta via
     // menu que estava desabilitado, mas duplicamos a guarda aqui por segurança.
@@ -66,7 +73,10 @@ fun DeleteAccountDialog(
                 )
                 OutlinedTextField(
                     value = password,
-                    onValueChange = onPasswordChange,
+                    onValueChange = {
+                        password = it
+                        onPasswordEdited()
+                    },
                     label = { Text("Confirme sua senha") },
                     singleLine = true,
                     isError = error != null,
@@ -95,14 +105,14 @@ fun DeleteAccountDialog(
                         keyboardType = KeyboardType.Password,
                         imeAction = ImeAction.Done
                     ),
-                    keyboardActions = KeyboardActions(onDone = { onConfirm() }),
+                    keyboardActions = KeyboardActions(onDone = { onConfirm(password) }),
                     enabled = !loading
                 )
             }
         },
         confirmButton = {
             Button(
-                onClick = onConfirm,
+                onClick = { onConfirm(password) },
                 enabled = !loading && isOnline,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error,

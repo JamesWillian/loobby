@@ -15,11 +15,15 @@ import app.loobby.feature.auth.domain.usecase.UpdateProfileUseCase
 import app.loobby.feature.auth.domain.usecase.UploadAvatarUseCase
 import app.loobby.feature.notifications.domain.usecase.UnregisterDeviceTokenUseCase
 import app.loobby.feature.notifications.platform.PushTokenProvider
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -40,11 +44,21 @@ class ProfileViewModel(
     private val pushTokenProvider: PushTokenProvider,
     private val analytics: AnalyticsTracker,
     private val crashReporter: CrashReporter,
+    dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+
+    private val _profileSaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /**
+     * Um aviso a cada perfil salvo (ou sem nada a mudar), para o sheet que fecha ao salvar.
+     * É um SharedFlow sem replay, e não um Channel: a ViewModel é uma só no app, e um aviso
+     * que ninguém ouviu não pode fechar o próximo sheet aberto.
+     */
+    val profileSaved: SharedFlow<Unit> = _profileSaved.asSharedFlow()
 
     init {
         loadProfile()
@@ -141,6 +155,7 @@ class ProfileViewModel(
 
         if (usernameToSend == null && displaynameToSend == null) {
             _uiState.update { it.copy(isEditing = false) }
+            _profileSaved.tryEmit(Unit)
             return
         }
 
@@ -159,6 +174,7 @@ class ProfileViewModel(
                         successMessage = "Perfil atualizado!"
                     )
                 }
+                _profileSaved.tryEmit(Unit)
                 // Recarregar com dados atualizados
                 loadProfile()
             } catch (t: Throwable) {
@@ -298,7 +314,6 @@ class ProfileViewModel(
             it.copy(
                 showMoreOptionsMenu = false,
                 showDeleteAccountDialog = true,
-                deleteAccountPassword = "",
                 deleteAccountError = null
             )
         }
@@ -308,18 +323,18 @@ class ProfileViewModel(
         _uiState.update {
             it.copy(
                 showDeleteAccountDialog = false,
-                deleteAccountPassword = "",
                 deleteAccountError = null
             )
         }
     }
 
-    fun onDeleteAccountPasswordChange(value: String) {
-        _uiState.update { it.copy(deleteAccountPassword = value, deleteAccountError = null) }
+    /** A pessoa voltou a digitar a senha: o erro da tentativa anterior sai. */
+    fun clearDeleteAccountError() {
+        _uiState.update { it.copy(deleteAccountError = null) }
     }
 
-    fun onDeleteAccountConfirm() {
-        val password = _uiState.value.deleteAccountPassword
+    /** A senha vem do diálogo, que guarda o rascunho (ver [DeleteAccountDialog]). */
+    fun onDeleteAccountConfirm(password: String) {
         if (password.isBlank()) {
             _uiState.update { it.copy(deleteAccountError = "Informe sua senha.") }
             return

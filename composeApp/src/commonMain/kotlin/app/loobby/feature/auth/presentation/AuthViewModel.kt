@@ -5,6 +5,8 @@ import app.loobby.core.analytics.AnalyticsTracker
 import app.loobby.core.analytics.AuthMethod
 import app.loobby.core.analytics.CrashReporter
 import app.loobby.core.analytics.reportIfUnexpected
+import app.loobby.feature.auth.data.model.UserMeResponse
+import app.loobby.feature.auth.data.model.UserProfileResponse
 import app.loobby.feature.auth.domain.repository.AuthRepository
 import app.loobby.feature.auth.domain.usecase.ForgotPasswordUseCase
 import app.loobby.feature.auth.domain.usecase.GetProfileUseCase
@@ -17,6 +19,7 @@ import app.loobby.feature.auth.domain.usecase.ResendVerificationUseCase
 import app.loobby.feature.auth.domain.usecase.UpdateProfileUseCase
 import app.loobby.feature.auth.domain.usecase.UploadAvatarUseCase
 import app.loobby.feature.notifications.domain.usecase.RegisterDeviceTokenUseCase
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -39,10 +42,11 @@ class AuthViewModel(
     private val forgotPasswordUseCase: ForgotPasswordUseCase,
     private val registerDeviceTokenUseCase: RegisterDeviceTokenUseCase,
     private val analytics: AnalyticsTracker,
-    private val crashReporter: CrashReporter
+    private val crashReporter: CrashReporter,
+    dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
     private val _uiState = MutableStateFlow(AuthUiState(isLoading = true))
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
@@ -91,6 +95,13 @@ class AuthViewModel(
                     isLoading = false,
                     errorMessage = e.message
                 )
+            }
+        }
+
+        // Nome, @ ou foto salvos no Perfil: a cópia que o shell lê acompanha na hora.
+        scope.launch {
+            authRepository.profileUpdates.collect { saved ->
+                _uiState.update { it.copy(profile = it.profile?.withSaved(saved)) }
             }
         }
     }
@@ -457,3 +468,11 @@ class AuthViewModel(
         private const val RESEND_COOLDOWN_SECONDS = 180 // 3 minutos
     }
 }
+
+/**
+ * O perfil com o nome, o @ e a foto que acabaram de ser salvos. Um perfil salvo de outra
+ * conta (um salvamento que terminou depois de trocar de conta) não muda nada.
+ */
+internal fun UserMeResponse.withSaved(saved: UserProfileResponse): UserMeResponse =
+    if (saved.id != id) this
+    else copy(username = saved.username, displayname = saved.displayname, avatarUrl = saved.avatarUrl)

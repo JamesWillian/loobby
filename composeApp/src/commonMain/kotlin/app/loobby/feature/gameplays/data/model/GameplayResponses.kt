@@ -152,6 +152,13 @@ data class InvitePreviewResponse(
     val creator: UserRefResponse,
     val goingCount: Int = 0,
     val joined: Boolean = false,
+    /**
+     * O jogo, como nos itens das listas. A API anterior não manda nada disso; o
+     * [leading] nulo é o sinal, porque a atual sempre manda a lista, mesmo vazia.
+     */
+    val game: GameRefResponse? = null,
+    val leading: List<GameRefResponse>? = null,
+    val tie: Boolean = false,
 )
 
 @Serializable

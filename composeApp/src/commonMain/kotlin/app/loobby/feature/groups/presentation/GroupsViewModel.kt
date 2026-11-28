@@ -17,11 +17,11 @@ import kotlinx.coroutines.launch
 /**
  * Operações de GRUPO: criar, detalhe, membros, renomear, trocar a imagem, sair e
  * excluir. Usado pelo sheet de criar grupo e pela tela de detalhes do grupo. A lista
- * de grupos da barra lateral é do HomeViewModel.
+ * de grupos da barra lateral é do HomeViewModel, que fica sabendo do nome e da foto
+ * novos pelo repositório.
  */
 class GroupsViewModel(
     private val createGroup: CreateGroupUseCase,
-    private val listMyGroups: ListMyGroupsUseCase,
     private val getGroupById: GetGroupByIdUseCase,
     private val leaveGroup: LeaveGroupUseCase,
     private val listMembers: ListGroupMembersUseCase,
@@ -160,12 +160,10 @@ class GroupsViewModel(
             try {
                 val updated = updateGroupUseCase(groupId, newName)
                 analytics.track(AnalyticsEvent.GroupRenamed)
-                val updatedList = listMyGroups()
                 _uiState.update {
                     it.copy(
                         isUpdatingGroup = false,
                         selectedGroup = updated,
-                        groups = updatedList,
                         groupActionMessage = "Nome atualizado"
                     )
                 }
@@ -185,12 +183,10 @@ class GroupsViewModel(
             try {
                 val updated = uploadGroupImageUseCase(groupId, imageBytes, fileName)
                 analytics.track(AnalyticsEvent.GroupImageUpdated)
-                val updatedList = listMyGroups()
                 _uiState.update {
                     it.copy(
                         isUpdatingGroup = false,
                         selectedGroup = updated,
-                        groups = updatedList,
                         groupActionMessage = "Imagem atualizada"
                     )
                 }

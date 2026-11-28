@@ -1,12 +1,18 @@
 package app.loobby.feature.auth.presentation
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import app.loobby.core.ui.collectAsImmediateState
+import app.loobby.core.ui.components.AppSheet
 import org.koin.compose.koinInject
 
 /**
@@ -18,6 +24,9 @@ private enum class AuthScreen { LOGIN, REGISTER, FORGOT_PASSWORD }
  * BottomSheet de autenticação.
  * Alterna entre Login, Register e ForgotPassword internamente.
  *
+ * Os campos leem o texto da ViewModel com o [collectAsImmediateState]: com o
+ * `collectAsState()` comum, quem digitava depressa perdia letras.
+ *
  * @param onDismiss chamado quando o usuário quer fechar
  * @param welcomeName nome de boas-vindas (se anônimo com nickname personalizado)
  */
@@ -28,8 +37,7 @@ fun AuthBottomSheet(
     vm: AuthViewModel = koinInject(),
     welcomeName: String? = null
 ) {
-    val state by vm.uiState.collectAsState()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val state by vm.uiState.collectAsImmediateState()
 
     // Determinar qual tela mostrar
     val currentScreen = when {
@@ -55,12 +63,7 @@ fun AuthBottomSheet(
         }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        tonalElevation = 2.dp
-    ) {
+    AppSheet(onDismiss = onDismiss) {
         AnimatedContent(
             targetState = currentScreen,
             transitionSpec = {

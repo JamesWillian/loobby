@@ -18,7 +18,10 @@ data class BallotEntry(
     val owners: List<GameplayUser> = emptyList(),
 )
 
-/** Os candidatos da rodada aberta, na ordem em que entraram na cédula. */
+/**
+ * Os candidatos da rodada aberta, na ordem em que entraram na cédula. É a ordem da
+ * tela da gameplay e do card do grupo: votar não muda a linha de lugar.
+ */
 fun Voting.ballot(): List<BallotEntry> = candidates.map { game ->
     val openRound = votesInOpenRound(game)
     BallotEntry(
@@ -33,10 +36,6 @@ fun Voting.ballot(): List<BallotEntry> = candidates.map { game ->
         owners = game.owners,
     )
 }
-
-/** Os [limit] mais votados, para o card; no empate, quem entrou antes vem antes. */
-fun Voting.topOfBallot(limit: Int): List<BallotEntry> =
-    ballot().sortedByDescending { it.votes }.take(limit)
 
 /** Uma rodada que já congelou (antes de um desempate), com os votos de cada jogo. */
 data class FrozenRound(val round: Int, val entries: List<FrozenRoundEntry>)

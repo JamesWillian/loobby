@@ -67,7 +67,8 @@ private fun TitleRow(name: String, trailing: @Composable (() -> Unit)?) {
     }
 }
 
+/** Quando e onde. O horário vem antes: com nome de grupo comprido, quem perde letras é o grupo. */
 private fun metaLine(model: GameplayCardModel, showGroup: Boolean): String {
     val place = if (showGroup) model.groupName ?: "Única" else null
-    return listOfNotNull(place, ScheduleFormatter.schedule(model.scheduledAt)).joinToString(" · ")
+    return listOfNotNull(ScheduleFormatter.schedule(model.scheduledAt), place).joinToString(" · ")
 }

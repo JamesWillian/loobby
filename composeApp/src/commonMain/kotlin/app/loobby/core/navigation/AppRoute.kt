@@ -9,14 +9,11 @@ sealed interface AppRoute {
     /** As gameplays ativas da pessoa, de todos os grupos e as únicas. */
     data object Lobby : AppRoute
 
-    /** O Início de um grupo: as gameplays ativas, com a votação no card. */
+    /** O Início de um grupo: as Ativas, com a votação no card, e as Finalizadas, em abas. */
     data class GroupHome(val groupId: String, val groupName: String = "") : AppRoute
 
     /** Membros, convite, biblioteca e configurações do grupo. */
     data class GroupDetail(val groupId: String) : AppRoute
-
-    /** As Finalizadas do grupo: as gameplays encerradas, da mais recente. */
-    data class EndedGameplays(val groupId: String, val groupName: String = "") : AppRoute
 
     data class GameplayDetail(val gameplayId: String) : AppRoute
 

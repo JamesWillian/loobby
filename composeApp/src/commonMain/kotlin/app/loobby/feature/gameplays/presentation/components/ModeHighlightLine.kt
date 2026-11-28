@@ -14,7 +14,7 @@ import app.loobby.feature.gameplays.presentation.model.ModeHighlight
 /**
  * "Na frente: Counter-Strike 2", "Empate: A e B", "Jogo: Hades", "Jogo livre". Na
  * encerrada, o que se jogou: "Escolhido: CS2", ou "Finalistas: A, B e C" quando a
- * votação tinha mais de um finalista.
+ * votação tinha mais de um finalista. Nome comprido de jogo ganha uma segunda linha.
  */
 @Composable
 fun ModeHighlightLine(highlight: ModeHighlight, modifier: Modifier = Modifier, isEnded: Boolean = false) {
@@ -38,7 +38,7 @@ fun ModeHighlightLine(highlight: ModeHighlight, modifier: Modifier = Modifier, i
         },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
+        maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,
     )

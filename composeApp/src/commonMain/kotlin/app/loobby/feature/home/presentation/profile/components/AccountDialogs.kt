@@ -23,8 +23,8 @@ fun AccountDialogs(
     showChangePassword: Boolean,
     onConfirmLogout: () -> Unit,
     onCancelLogout: () -> Unit,
-    onDeletePasswordChange: (String) -> Unit,
-    onConfirmDelete: () -> Unit,
+    onDeletePasswordEdited: () -> Unit,
+    onConfirmDelete: (password: String) -> Unit,
     onDismissDelete: () -> Unit,
     onAvatarCropped: (CroppedResult) -> Unit,
     onDismissCrop: () -> Unit,
@@ -46,8 +46,7 @@ fun AccountDialogs(
     }
     if (state.showDeleteAccountDialog) {
         DeleteAccountDialog(
-            password = state.deleteAccountPassword,
-            onPasswordChange = onDeletePasswordChange,
+            onPasswordEdited = onDeletePasswordEdited,
             error = state.deleteAccountError,
             loading = state.isDeletingAccount,
             onConfirm = onConfirmDelete,

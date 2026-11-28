@@ -89,6 +89,9 @@ fun InvitePreviewResponse.toDomain(): GameplayInvitePreview = GameplayInvitePrev
     creator = creator.toDomain(),
     goingCount = goingCount,
     joined = joined,
+    game = game?.toDomain(),
+    leading = leading?.map { it.toDomain() },
+    tie = tie,
 )
 
 fun CommentResponse.toDomain(): GameplayComment = GameplayComment(
