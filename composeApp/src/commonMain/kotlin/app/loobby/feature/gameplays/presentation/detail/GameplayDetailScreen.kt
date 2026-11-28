@@ -31,6 +31,8 @@ import app.loobby.core.ui.components.EmptyState
 import app.loobby.core.ui.components.InviteCodeCard
 import app.loobby.core.util.rememberCopyToClipboard
 import app.loobby.feature.games.presentation.GamePickerSheet
+import app.loobby.feature.games.presentation.rawgAttributionItem
+import app.loobby.feature.gameplays.presentation.model.hasCatalogGame
 import app.loobby.feature.gameplays.domain.model.Gameplay
 import app.loobby.feature.gameplays.domain.model.GameplayMode
 import app.loobby.feature.gameplays.presentation.detail.components.AnonymousNotice
@@ -229,5 +231,6 @@ private fun GameplayDetailContent(
             onDelete = { onDialog(DetailDialog.DeleteComment(it.id)) },
             onReport = { onDialog(DetailDialog.ReportComment(it.id)) },
         )
+        if (gameplay.hasCatalogGame) rawgAttributionItem()
     }
 }

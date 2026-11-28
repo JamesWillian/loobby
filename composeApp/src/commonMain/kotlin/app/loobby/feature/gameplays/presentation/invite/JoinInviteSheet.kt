@@ -17,6 +17,8 @@ import app.loobby.core.ui.components.LoadingButton
 import app.loobby.feature.gameplays.presentation.invite.components.GameplayInvitePreviewCard
 import app.loobby.feature.gameplays.presentation.invite.components.GroupInvitePreviewCard
 import app.loobby.feature.gameplays.presentation.invite.components.InviteCodeField
+import app.loobby.feature.gameplays.presentation.model.showsCatalogGame
+import app.loobby.feature.games.presentation.RawgAttribution
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Entrar com o convite de um grupo ou de uma gameplay única. */
@@ -68,6 +70,7 @@ private fun JoinInviteSheetContent(
                     isLoading = state.isJoining,
                     enabled = isOnline && (found.preview.joined || !found.preview.isEnded),
                 )
+                if (found.preview.showsCatalogGame()) RawgAttribution()
             }
         }
     }

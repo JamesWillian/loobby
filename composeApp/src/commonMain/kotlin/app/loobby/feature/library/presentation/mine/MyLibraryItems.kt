@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.Modifier
 import app.loobby.core.ui.components.InlineError
+import app.loobby.feature.games.presentation.rawgAttributionItem
 import app.loobby.feature.library.domain.model.LibraryRules
 import app.loobby.feature.library.presentation.components.LibraryGameRow
 import app.loobby.feature.library.presentation.components.ownedLine
@@ -57,4 +58,6 @@ fun LazyListScope.myLibraryItems(
     if (!state.isLoading && state.shownGames.isEmpty()) {
         item(key = "library-empty") { LibraryEmptyNotice(filter = state.filter) }
     }
+    // A biblioteca só tem jogo do catálogo.
+    if (state.shownGames.isNotEmpty()) rawgAttributionItem()
 }

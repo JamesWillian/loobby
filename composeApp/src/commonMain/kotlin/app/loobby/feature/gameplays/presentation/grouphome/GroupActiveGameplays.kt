@@ -25,6 +25,7 @@ import app.loobby.feature.gameplays.domain.model.ParticipationStatus
 import app.loobby.feature.gameplays.presentation.components.GroupGameplayCard
 import app.loobby.feature.gameplays.presentation.components.NewGameplayFab
 import app.loobby.feature.gameplays.presentation.components.NewGameplayFabClearance
+import app.loobby.feature.games.presentation.rawgAttributionItem
 import app.loobby.theme.Spacing
 
 /**
@@ -86,6 +87,7 @@ fun GroupActiveGameplays(
                             onVote = { onVote(card.id, it) },
                         )
                     }
+                    if (state.cards.any { it.model.showsCatalogGame }) rawgAttributionItem()
                     if (state.isEmpty) {
                         item(key = "empty") {
                             GroupHomeEmptyState(

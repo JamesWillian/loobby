@@ -11,3 +11,6 @@ fun GameplayInvitePreview.highlight(): ModeHighlight? =
 
 /** A capa da prévia, como a do card. */
 fun GameplayInvitePreview.coverUrl(): String? = coverOf(game, leading.orEmpty())
+
+/** A prévia mostra algum jogo do catálogo: o sheet põe o crédito da RAWG. */
+fun GameplayInvitePreview.showsCatalogGame(): Boolean = hasCatalogGame(game, leading.orEmpty())

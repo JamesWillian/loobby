@@ -51,4 +51,15 @@ data class GameplayFormUiState(
     val errorMessage: String? = null,
     val isSaving: Boolean = false,
     val isDirty: Boolean = false,
-)
+) {
+    /**
+     * O passo dos detalhes mostra algum jogo do catálogo e põe o crédito da RAWG. Na
+     * edição, os jogos da votação ficam na tela da gameplay, não aqui.
+     */
+    val showsCatalogGame: Boolean
+        get() = when (mode) {
+            GameplayMode.FIXED -> fixedGame?.catalogId != null
+            GameplayMode.VOTING -> !isEdit && votingGames.any { it.catalogId != null }
+            GameplayMode.FREE, null -> false
+        }
+}
