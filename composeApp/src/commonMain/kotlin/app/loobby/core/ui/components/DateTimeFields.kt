@@ -1,42 +1,30 @@
 package app.loobby.core.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
-import app.loobby.core.util.DateTransformation
-import app.loobby.core.util.TimeTransformation
 import app.loobby.theme.Spacing
-import kotlin.time.Clock
-import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.Month
 import kotlinx.datetime.number
-import kotlinx.datetime.toLocalDateTime
+
+private enum class OpenPicker { Date, Time }
 
 /**
- * Data e hora lado a lado. Os dois guardam só os dígitos (DDMMAAAA e HHMM); a
- * máscara cuida dos separadores. A data abre também um calendário a partir de hoje.
+ * Data e hora em dois cards lado a lado. Tocar em um abre, logo abaixo, o calendário
+ * ou o relógio, sem digitar. Os dois valores seguem guardados só como dígitos
+ * (DDMMAAAA e HHMM), o formato que o formulário usa.
  */
 @Composable
 fun DateTimeFields(
@@ -46,86 +34,47 @@ fun DateTimeFields(
     onTimeChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showPicker by remember { mutableStateOf(false) }
-    if (showPicker) {
-        FutureDatePickerDialog(
-            initialDigits = dateDigits,
-            onPicked = { onDateChange(it); showPicker = false },
-            onDismiss = { showPicker = false },
-        )
-    }
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-    ) {
-        OutlinedTextField(
-            value = dateDigits,
-            onValueChange = { onDateChange(it.filter(Char::isDigit).take(8)) },
-            label = { Text("Data *") },
-            placeholder = { Text("DD-MM-AAAA") },
-            singleLine = true,
-            visualTransformation = DateTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            trailingIcon = {
-                IconButton(onClick = { showPicker = true }) {
-                    Icon(Icons.Outlined.CalendarMonth, contentDescription = "Abrir calendário")
-                }
-            },
-            modifier = Modifier.weight(1.2f),
-        )
-        OutlinedTextField(
-            value = timeDigits,
-            onValueChange = { onTimeChange(it.filter(Char::isDigit).take(4)) },
-            label = { Text("Hora *") },
-            placeholder = { Text("HH:MM") },
-            singleLine = true,
-            visualTransformation = TimeTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.weight(0.8f),
-        )
+    var open by remember { mutableStateOf<OpenPicker?>(null) }
+    fun toggle(picker: OpenPicker) { open = if (open == picker) null else picker }
+
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            DateTimeSelectorCard(
+                label = "Data *",
+                value = parseDateDigits(dateDigits)?.toDisplay().orEmpty(),
+                placeholder = "Escolher",
+                icon = Icons.Outlined.CalendarMonth,
+                expanded = open == OpenPicker.Date,
+                onClick = { toggle(OpenPicker.Date) },
+                modifier = Modifier.weight(1.2f),
+            )
+            DateTimeSelectorCard(
+                label = "Hora *",
+                value = timeDigits.takeIf { it.length == 4 }?.let { "${it.take(2)}:${it.drop(2)}" }.orEmpty(),
+                placeholder = "Escolher",
+                icon = Icons.Outlined.Schedule,
+                expanded = open == OpenPicker.Time,
+                onClick = { toggle(OpenPicker.Time) },
+                modifier = Modifier.weight(0.8f),
+            )
+        }
+        AnimatedVisibility(visible = open == OpenPicker.Date) {
+            DatePickerPanel(
+                dateDigits = dateDigits,
+                onPicked = { onDateChange(it.toDigits()); open = null },
+            )
+        }
+        AnimatedVisibility(visible = open == OpenPicker.Time) {
+            TimePickerPanel(timeDigits = timeDigits, onChange = onTimeChange)
+        }
     }
 }
 
-/**
- * O calendário do Material entrega a data escolhida como meia-noite em UTC; aqui ela
- * volta a ser uma data de calendário, sem fuso, e sai como DDMMAAAA.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun FutureDatePickerDialog(
-    initialDigits: String,
-    onPicked: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val zone = TimeZone.currentSystemDefault()
-    val today = remember { Clock.System.now().toLocalDateTime(zone).date }
-    val initial = parseDateDigits(initialDigits) ?: today
-    val state = rememberDatePickerState(
-        initialSelectedDateMillis = initial.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
-        selectableDates = remember(today) {
-            object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean =
-                    utcMillisToDate(utcTimeMillis) >= today
+/** "28 nov 2026". */
+private fun LocalDate.toDisplay(): String = "$day ${month.shortName()} $year"
 
-                override fun isSelectableYear(year: Int): Boolean = year >= today.year
-            }
-        },
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = {
-                state.selectedDateMillis?.let { onPicked(utcMillisToDate(it).toDigits()) } ?: onDismiss()
-            }) { Text("OK") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } },
-    ) {
-        DatePicker(state = state)
-    }
-}
-
-private fun utcMillisToDate(millis: Long): LocalDate =
-    Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date
+private fun Month.shortName(): String =
+    listOf("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")[number - 1]
 
 /** DDMMAAAA → data, ou null se incompleta ou inválida. */
 fun parseDateDigits(digits: String): LocalDate? {
