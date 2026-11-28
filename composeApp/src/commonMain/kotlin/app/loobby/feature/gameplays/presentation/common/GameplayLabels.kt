@@ -59,8 +59,8 @@ val ParticipationStatus.label: String
         ParticipationStatus.PENDING -> "Pendente"
     }
 
-/** "1 vai", "3 vão". */
-fun goingLabel(count: Int): String = if (count == 1) "1 vai" else "$count vão"
+/** "1 jogador", "3 jogadores". */
+fun goingLabel(count: Int): String = if (count == 1) "1 jogador" else "$count jogadores"
 
 /** "1 jogo", "6 jogos". */
 fun gamesLabel(count: Int): String = if (count == 1) "1 jogo" else "$count jogos"
