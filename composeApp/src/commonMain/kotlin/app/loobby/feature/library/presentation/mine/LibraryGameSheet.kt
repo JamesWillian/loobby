@@ -27,6 +27,7 @@ import app.loobby.core.ui.components.AppSheet
 import app.loobby.core.ui.components.ConfirmDialog
 import app.loobby.feature.gameplays.domain.model.Platform
 import app.loobby.feature.games.presentation.GameCoverImage
+import app.loobby.feature.games.presentation.RawgAttribution
 import app.loobby.feature.library.domain.model.LibraryGame
 import app.loobby.feature.library.presentation.components.OwnedPlatformsSelector
 import app.loobby.feature.library.presentation.components.catalogPlatformsLine
@@ -83,6 +84,7 @@ fun LibraryGameSheet(
                 Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text("Tirar da biblioteca")
             }
+            RawgAttribution()
         }
     }
 

@@ -26,6 +26,8 @@ data class GameplayCardModel(
     val coverUrl: String?,
     val highlight: ModeHighlight,
     val isEnded: Boolean,
+    /** O card mostra algum jogo do catálogo: a lista põe o crédito da RAWG no fim. */
+    val showsCatalogGame: Boolean,
 )
 
 /** A linha que resume o jogo da gameplay. */
@@ -49,6 +51,7 @@ fun GameplaySummary.toCardModel(): GameplayCardModel = GameplayCardModel(
     coverUrl = coverOf(game, leading),
     highlight = highlightOf(mode, game, leading, tie),
     isEnded = status == GameplayStatus.ENDED,
+    showsCatalogGame = hasCatalogGame(game, leading),
 )
 
 /**
@@ -65,6 +68,14 @@ fun highlightOf(mode: GameplayMode, game: GameInfo?, leading: List<GameInfo>, ti
 /** A capa: a do jogo definido, ou a do primeiro da votação que tem capa. */
 fun coverOf(game: GameInfo?, leading: List<GameInfo>): String? =
     game?.coverUrl ?: leading.firstNotNullOfOrNull(GameInfo::coverUrl)
+
+/** Algum destes jogos veio do catálogo da RAWG. O digitado à mão não veio. */
+fun hasCatalogGame(game: GameInfo?, games: List<GameInfo>): Boolean =
+    game?.catalogId != null || games.any { it.catalogId != null }
+
+/** A gameplay mostra algum jogo do catálogo: o definido ou um da votação. */
+val Gameplay.hasCatalogGame: Boolean
+    get() = game?.catalogId != null || voting?.games.orEmpty().any { it.catalogId != null }
 
 fun Gameplay.toCardModel(): GameplayCardModel {
     val v = voting
@@ -89,6 +100,8 @@ fun Gameplay.toCardModel(): GameplayCardModel {
             GameplayMode.VOTING -> leadingOf(leading.map { it.name }, isTie = openTiebreak || v?.result?.tie == true)
         },
         isEnded = isEnded,
+        // O card do grupo mostra a cédula inteira, não só quem está na frente.
+        showsCatalogGame = hasCatalogGame,
     )
 }
 

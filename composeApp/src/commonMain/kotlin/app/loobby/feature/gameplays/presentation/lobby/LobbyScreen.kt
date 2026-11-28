@@ -28,6 +28,7 @@ import app.loobby.core.ui.rememberIsAtTop
 import app.loobby.feature.gameplays.presentation.components.GameplaySummaryCard
 import app.loobby.feature.gameplays.presentation.components.NewGameplayFab
 import app.loobby.feature.gameplays.presentation.components.NewGameplayFabClearance
+import app.loobby.feature.games.presentation.rawgAttributionItem
 import app.loobby.feature.home.presentation.components.RailToggleButton
 import app.loobby.theme.Spacing
 import org.koin.compose.viewmodel.koinViewModel
@@ -96,6 +97,7 @@ fun LobbyScreen(
                     items(state.gameplays, key = { it.id }) { gameplay ->
                         GameplaySummaryCard(model = gameplay, onClick = { onOpenGameplay(gameplay.id) })
                     }
+                    if (state.gameplays.any { it.showsCatalogGame }) rawgAttributionItem()
                     if (state.isEmpty) {
                         item(key = "empty") {
                             LobbyEmptyState(

@@ -22,6 +22,7 @@ import app.loobby.feature.gameplays.presentation.common.label
 import app.loobby.feature.gameplays.presentation.form.GamePickTarget
 import app.loobby.feature.gameplays.presentation.form.GameplayFormUiState
 import app.loobby.feature.gameplays.presentation.form.GameplayFormActions
+import app.loobby.feature.games.presentation.RawgAttribution
 import app.loobby.theme.Spacing
 
 /** O formulário da gameplay: onde, nome, quando, plataforma e o que o modo pede. */
@@ -81,6 +82,7 @@ fun DetailsStep(
             isLoading = state.isSaving,
             enabled = isOnline,
         )
+        if (state.showsCatalogGame) RawgAttribution()
     }
 }
 

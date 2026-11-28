@@ -16,6 +16,7 @@ import app.loobby.core.analytics.AppScreen
 import app.loobby.core.ui.LocalAppSnackbar
 import app.loobby.core.ui.components.ConfirmDialog
 import app.loobby.core.ui.components.InlineError
+import app.loobby.feature.games.presentation.RawgAttribution
 import app.loobby.feature.library.domain.model.GroupLibraryGame
 import app.loobby.feature.library.domain.model.LibraryRules
 import app.loobby.feature.library.presentation.components.AddLibraryGameSheet
@@ -74,6 +75,8 @@ fun GroupLibrarySection(
                 onClick = if (canEdit && !state.isSaving) ({ toRemove = game }) else null,
             )
         }
+        // A biblioteca do grupo só tem jogo do catálogo.
+        if (state.games.isNotEmpty()) RawgAttribution()
     }
 
     if (isAdding) {

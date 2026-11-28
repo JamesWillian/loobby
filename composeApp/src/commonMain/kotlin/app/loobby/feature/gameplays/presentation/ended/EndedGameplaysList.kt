@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import app.loobby.core.ui.LoadMoreEffect
 import app.loobby.core.ui.components.InlineError
 import app.loobby.feature.gameplays.presentation.components.EndedGameplayCard
+import app.loobby.feature.games.presentation.rawgAttributionItem
 import app.loobby.theme.Spacing
 
 /**
@@ -78,6 +79,7 @@ fun EndedGameplaysList(
                 if (state.isLoadingMore || state.loadMoreFailed) {
                     item(key = "more") { LoadMoreFooter(isLoading = state.isLoadingMore, onRetry = onLoadMore) }
                 }
+                if (state.gameplays.any { it.showsCatalogGame }) rawgAttributionItem()
             }
         }
     }

@@ -101,11 +101,6 @@ fun GamePickerContent(
             ) { Text("Usar este nome") }
         }
 
-        // A RAWG exige a atribuição.
-        Text(
-            text = "Dados de jogos fornecidos por RAWG.io",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        RawgAttribution()
     }
 }
