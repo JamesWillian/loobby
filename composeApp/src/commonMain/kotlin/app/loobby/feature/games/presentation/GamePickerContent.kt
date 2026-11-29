@@ -30,7 +30,8 @@ const val CATALOG_ONLY_GAME_PICKER_HINT = "Busque o jogo no catálogo."
  * A escolha de um jogo: a busca no catálogo da RAWG (pela API) e, para o que não
  * está lá, o nome digitado ([allowTypedName]). Com a busca vazia, aparece
  * [emptyQueryContent]: a escolha rápida das bibliotecas. Só desenha; a busca com
- * espera entre as teclas fica em quem chama ([GameSearchViewModel] nas telas novas).
+ * espera entre as teclas, e o [feedback] abaixo do campo, ficam em quem chama
+ * ([GameSearchController], pelo [GameSearchViewModel]).
  *
  * As linhas da lista não são lazy porque o picker vive dentro de sheets que já
  * rolam: uma LazyColumn aninhada quebraria as medidas.
@@ -47,7 +48,8 @@ fun GamePickerContent(
     onUseManual: () -> Unit,
     modifier: Modifier = Modifier,
     hint: String = DEFAULT_GAME_PICKER_HINT,
-    hasSearchError: Boolean = false,
+    feedback: GameSearchFeedback = GameSearchFeedback.None,
+    onRetrySearch: () -> Unit = {},
     allowTypedName: Boolean = true,
     emptyQueryContent: @Composable () -> Unit = {},
 ) {
@@ -74,13 +76,7 @@ fun GamePickerContent(
 
         results.forEach { game -> GameResultRow(game = game, onClick = { onSelectGame(game) }) }
 
-        if (query.isNotBlank() && !isSearching && !hasSearchError && results.isEmpty()) {
-            Text(
-                text = "Nenhum jogo encontrado para \"$query\".",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        GameSearchFeedbackMessage(feedback = feedback, onRetry = onRetrySearch)
 
         if (allowTypedName) {
             HorizontalDivider(modifier = Modifier.fillMaxWidth())
