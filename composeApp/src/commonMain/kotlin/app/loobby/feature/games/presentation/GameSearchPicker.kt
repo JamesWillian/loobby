@@ -26,7 +26,8 @@ fun GameSearchPicker(
         results = state.results,
         isSearching = state.isSearching,
         manualName = state.manualName,
-        hasSearchError = state.hasError,
+        feedback = state.feedback,
+        onRetrySearch = vm::retry,
         onQueryChange = vm::onQueryChange,
         onSelectGame = { game ->
             vm.clear()
